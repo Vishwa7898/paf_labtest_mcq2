@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAF JS Lab Test Preparation</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Sinhala', Roboto, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        #quiz-container { background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); width: 100%; max-width: 850px; overflow: hidden; }
+        #header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 20px; text-align: center; }
+        #timer { font-size: 1.4em; font-weight: bold; background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 5px; margin-top: 10px; display: inline-block; }
+        #question-area { padding: 30px; min-height: 250px; }
+        #question-text { font-size: 1.25em; font-weight: 600; margin-bottom: 20px; color: #1a1a1a; line-height: 1.4; }
+        .option { background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 8px; padding: 12px 18px; margin-bottom: 10px; cursor: pointer; transition: 0.3s; font-size: 1.05em; }
+        .option:hover { border-color: #2a5298; background-color: #f0f4ff; }
+        .correct { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724; font-weight: bold; }
+        .incorrect { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
+        #feedback { padding: 0 30px 20px; display: none; }
+        .expl-box { background: #e7f3ff; border-left: 5px solid #007bff; padding: 15px; border-radius: 4px; color: #333; line-height: 1.6; }
+        #navigation-palette { padding: 15px; display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid #eee; justify-content: center; }
+        .nav-item { width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; background: #fff; font-size: 0.85em; }
+        .nav-item.current { border: 2px solid #2a5298; font-weight: bold; }
+        .nav-item.answered { background: #2a5298; color: white; }
+        #footer { padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        #next-btn { background: #28a745; color: white; }
+        #next-btn:disabled { background: #ccc; cursor: not-allowed; }
+        #back-btn { background: #6c757d; color: white; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="header">
+        <h2>PAF JavaScript Lab Test Prep</h2>
+        <div id="timer">Time Remaining: 30:00</div>
+    </div>
+    <div id="question-area">
+        <div id="question-text">Loading question...</div>
+        <div id="options-list"></div>
+    </div>
+    <div id="feedback">
+        <div class="expl-box" id="explanation-text"></div>
+    </div>
+    <div id="navigation-palette"></div>
+    <div id="footer">
+        <button id="back-btn" class="btn">Previous</button>
+        <span id="progress-text"></span>
+        <button id="next-btn" class="btn">Next</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {
+        question: "Which object is returned when you use fetchData().then(...)?",
+        options: ["Callback", "Object", "String", "JSON", "Promise"],
+        correct: 4,
+        explanation: "පැහැදිලි කිරීම: .then() method එක සැමවිටම Promise එකක් (Promise Object) ආපසු ලබා දෙයි. "
+    },
+    {
+        question: "In JavaScript, what is a closure?",
+        options: ["A component's lifecycle method", "A sealed object", "A class with methods", "A nested function that remembers its outer scope", "A function with no return"],
+        correct: 3,
+        explanation: "පැහැදිලි කිරීම: Closure එකක් යනු පිටත function එකක (outer scope) ඇති විචල්‍යයන් මතක තබා ගත හැකි ඇතුළත ඇති function එකකි. "
+    },
+    {
+        question: "What is the output of [1,2,3].map(x => x * 2)?",
+        options: ["undefined", "[1,2,3,6]", "[2,4,6]", "6", "null"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: map function එක මගින් array එකේ ඇති සෑම අගයක්ම 2න් ගුණ කර නව array එකක් ලෙස [2,4,6] ලබා දෙයි. [cite: 253, 257]"
+    },
+    {
+        question: "What is JSON Placeholder API used for in JS practice?",
+        options: ["DOM manipulation", "CSS styling", "Mock testing and fake API data", "Client-side storage", "Data validation"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: JSON Placeholder භාවිතා කරන්නේ පරීක්ෂණ කටයුතු සඳහා බොරු දත්ත (Fake API data) ලබා ගැනීමටයි. [cite: 263, 266]"
+    },
+    {
+        question: "Which keyword defines a function that always returns a Promise?",
+        options: ["yield", "return", "async", "await", "function"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: 'async' keyword එක භාවිතා කර සාදන ශ්‍රිතයක් සැමවිටම Promise එකක් return කරයි. "
+    },
+    {
+        question: "Which destructuring syntax extracts name and age from an object?",
+        options: ["let [name, age] = obj", "extract(obj.name, obj.age)", "var name = obj->name, age = obj->age", "const { name, age } = obj", "const name = obj.name, age = obj.age"],
+        correct: 3,
+        explanation: "පැහැදිලි කිරීම: Object එකකින් දත්ත වෙන් කර ගැනීමට (Destructuring) curly braces {} භාවිතා කරයි. [cite: 289, 293]"
+    },
+    {
+        question: "What function from Redux Toolkit creates a slice of state?",
+        options: ["bindSlice", "createSlice", "combineReducers", "createAction", "useSlice"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: Redux Toolkit හි reducer සහ actions එකවර සෑදීමට 'createSlice' භාවිතා කරයි. "
+    },
+    {
+        question: "Which hook is used in React to manage state in functional components?",
+        options: ["useFetch", "useState", "useEffect", "useReducer", "useContext"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: Functional components වල state එකක් පවත්වා ගැනීමට useState hook එක භාවිතා කරයි. [cite: 358, 360]"
+    },
+    {
+        question: "Which method allows you to handle asynchronous code without nesting?",
+        options: ["callback()", "setInterval()", "XMLHttpRequest", "async/await", "intervalHandler()"],
+        correct: 3,
+        explanation: "පැහැදිලි කිරීම: 'Async/await' මගින් nesting (callback hell) මග හැර සරලව අසමකාලීන කේත ලිවිය හැක. [cite: 364, 369]"
+    },
+    {
+        question: "What will happen if an error occurs in a try...catch block inside an async function?",
+        options: ["It's ignored", "It triggers a retry", "It crashes the program", "It goes to the catch block", "It logs to a warning file"],
+        correct: 3,
+        explanation: "පැහැදිලි කිරීම: දෝෂයක් ඇති වූ විට එය 'catch' block එක මගින් හසුරුවනු ලබයි. [cite: 374, 378]"
+    },
+    {
+        question: "What is the purpose of useReducer?",
+        options: ["Delay rendering", "Fetch API data", "Apply advanced state logic", "Avoid prop drilling", "Style components"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: useState වලට වඩා සංකීර්ණ state logic හැසිරවීමට useReducer භාවිතා කරයි. [cite: 18, 24]"
+    },
+    {
+        question: "How can a subclass call a method from its superclass in JavaScript?",
+        options: ["callParent()", "use method()", "superclass.method()", "super.methodName()", "parent.method()"],
+        correct: 3,
+        explanation: "පැහැදිලි කිරීම: මව් පන්තියේ (Superclass) ඇති method එකක් කැඳවීමට 'super' පදය භාවිතා කළ යුතුය. [cite: 64, 68]"
+    }
+];
+
+let currentIdx = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let timeLimit = 30 * 60; 
+
+function init() {
+    renderPalette();
+    loadQuestion();
+    startTimer();
+}
+
+function startTimer() {
+    const timerDisplay = document.getElementById('timer');
+    const interval = setInterval(() => {
+        let mins = Math.floor(timeLimit / 60);
+        let secs = timeLimit % 60;
+        timerDisplay.innerText = `Time Remaining: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        if (timeLimit <= 0) {
+            clearInterval(interval);
+            showResults();
+        }
+        timeLimit--;
+    }, 1000);
+}
+
+function renderPalette() {
+    const palette = document.getElementById('navigation-palette');
+    palette.innerHTML = '';
+    quizData.forEach((_, i) => {
+        const item = document.createElement('div');
+        item.className = 'nav-item';
+        item.innerText = i + 1;
+        item.onclick = () => jumpTo(i);
+        palette.appendChild(item);
+    });
+}
+
+function loadQuestion() {
+    const q = quizData[currentIdx];
+    document.getElementById('question-text').innerText = `${currentIdx + 1}. ${q.question}`;
+    const list = document.getElementById('options-list');
+    list.innerHTML = '';
+    document.getElementById('feedback').style.display = 'none';
+
+    q.options.forEach((opt, i) => {
+        const btn = document.createElement('div');
+        btn.className = 'option';
+        btn.innerText = opt;
+        
+        if (userAnswers[currentIdx] !== null) {
+            btn.style.cursor = 'default';
+            if (i === q.correct) btn.classList.add('correct');
+            if (i === userAnswers[currentIdx] && i !== q.correct) btn.classList.add('incorrect');
+        } else {
+            btn.onclick = () => selectOption(i);
+        }
+        list.appendChild(btn);
+    });
+
+    if (userAnswers[currentIdx] !== null) {
+        document.getElementById('explanation-text').innerHTML = `<strong>Correct Answer: ${q.options[q.correct]}</strong><br>${q.explanation}`;
+        document.getElementById('feedback').style.display = 'block';
+        document.getElementById('next-btn').disabled = false;
+    } else {
+        document.getElementById('next-btn').disabled = true;
+    }
+
+    document.getElementById('back-btn').disabled = currentIdx === 0;
+    document.getElementById('progress-text').innerText = `Question ${currentIdx + 1} of ${quizData.length}`;
+    document.getElementById('next-btn').innerText = currentIdx === quizData.length - 1 ? "Finish" : "Next";
+    updatePalette();
+}
+
+function selectOption(i) {
+    userAnswers[currentIdx] = i;
+    loadQuestion();
+}
+
+function jumpTo(i) {
+    currentIdx = i;
+    loadQuestion();
+}
+
+function updatePalette() {
+    const items = document.querySelectorAll('.nav-item');
+    items.forEach((item, i) => {
+        item.classList.remove('current', 'answered');
+        if (i === currentIdx) item.classList.add('current');
+        if (userAnswers[i] !== null) item.classList.add('answered');
+    });
+}
+
+document.getElementById('next-btn').onclick = () => {
+    if (currentIdx < quizData.length - 1) {
+        currentIdx++;
+        loadQuestion();
+    } else {
+        showResults();
+    }
+};
+
+document.getElementById('back-btn').onclick = () => {
+    if (currentIdx > 0) {
+        currentIdx--;
+        loadQuestion();
+    }
+};
+
+function showResults() {
+    const score = userAnswers.filter((a, i) => a === quizData[i].correct).length;
+    document.getElementById('quiz-container').innerHTML = `
+        <div id="header"><h2>Exam Results</h2></div>
+        <div style="padding:40px; text-align:center;">
+            <h1>Score: ${score} / ${quizData.length}</h1>
+            <p>Percentage: ${((score/quizData.length)*100).toFixed(2)}%</p>
+            <button onclick="location.reload()" class="btn" style="background:#2a5298; color:white; margin-top:20px;">Try Again</button>
+        </div>
+    `;
+}
+
+init();
+</script>
+
+</body>
+</html>
